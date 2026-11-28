@@ -18,7 +18,7 @@ In your n8n instance:
 
 ## 🔑 Setup Credentials
 
-1. Go to [parse-everything.com](https://parse-everything.com) and create a free account (1,000 free monthly requests).
+1. Go to [parse-everything.com](https://parse-everything.com) and create a free account (10,000 free monthly requests).
 2. Copy your API Key (`pe_live_...`).
 3. In n8n, create a new credential for **Parse Everything API** and paste your key.
 

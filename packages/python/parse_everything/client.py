@@ -23,7 +23,7 @@ class ParseEverything:
     """
     def __init__(self, api_key: str, base_url: str = "https://parse-everything.com"):
         if not api_key:
-            raise ValueError("api_key is required. Get 1,000 free credits at https://parse-everything.com")
+            raise ValueError("api_key is required. Get 10,000 free credits at https://parse-everything.com")
         self.api_key = api_key.strip()
         self.base_url = base_url.rstrip("/")
 

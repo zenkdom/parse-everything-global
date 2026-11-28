@@ -77,7 +77,7 @@ Parse Everything uses a high-performance **hybrid extraction architecture**:
 | **Credit Multiplier** | Free (Self-host) | 5x–25x | 10x–30x | **1:1 Flat (No surprise fee)** |
 | **POST / Payload Forwarding** | ❌ Limited | ⚠️ Complex | ⚠️ Complex | **✅ Full (GET, POST, PUT, DEL)** |
 | **LLM & RAG Ready Mode** | ❌ Raw only | ❌ Extra plugin | ❌ Raw only | **✅ Auto Text / Markdown Clean** |
-| **Free Monthly Tier** | DIY | 1,000 calls (once) | 1,000 calls (once) | **🎁 1,000 calls / month recurring** |
+| **Free Monthly Tier** | DIY | 10,000 calls (once) | 10,000 calls (once) | **🎁 10,000 calls / month recurring** |
 
 ---
 
@@ -96,7 +96,7 @@ pip install parse-everything
 ```python
 from parse_everything import ParseEverything
 
-# Initialize with your API key (get 1,000 free credits at https://parse-everything.com)
+# Initialize with your API key (get 10,000 free credits at https://parse-everything.com)
 client = ParseEverything("pe_live_YOUR_API_KEY")
 
 # 1. Scrape a Cloudflare Turnstile protected site
@@ -301,7 +301,7 @@ Compare Parse Everything with other scrapers or leave your feedback on **SaaSHub
 
 ## 🎁 Free Tier & Instant Testing
 
-Every account receives **1,000 free requests every single month**, no credit card required.
+Every account receives **10,000 free requests every single month**, no credit card required.
 
 1. Create a free account at [https://parse-everything.com](https://parse-everything.com).
 2. Copy your secret API key from the dashboard.

@@ -24,7 +24,7 @@ pip install parse-everything
 
 ## 🔑 Get Your API Key
 
-Sign up at [parse-everything.com](https://parse-everything.com) to receive **1,000 free API credits** instantly.
+Sign up at [parse-everything.com](https://parse-everything.com) to receive **10,000 free API credits** instantly.
 
 ---
 

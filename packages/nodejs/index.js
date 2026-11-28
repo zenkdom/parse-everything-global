@@ -20,7 +20,7 @@ class ParseEverything {
      */
     constructor(apiKey, options = {}) {
         if (!apiKey) {
-            throw new Error('API key is required. Get 1,000 free credits at https://parse-everything.com');
+            throw new Error('API key is required. Get 10,000 free credits at https://parse-everything.com');
         }
         this.apiKey = apiKey.trim();
         this.baseUrl = (options.baseUrl || 'https://parse-everything.com').replace(/\/$/, '');
