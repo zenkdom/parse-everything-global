@@ -1,34 +1,27 @@
 # n8n-nodes-parse-everything
 
-n8n Community Node for [Parse Everything](https://parse-everything.com) — Anti-Bot Bypass & Web Extraction API.
+Official n8n Community Node for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com).
 
-Scrape any Cloudflare Turnstile, Akamai, or DataDome protected website directly inside your n8n automation workflows!
-
----
-
-## 📦 Installation
-
-In your n8n instance:
-1. Go to **Settings** > **Community Nodes**.
-2. Select **Install**.
-3. Enter `n8n-nodes-parse-everything`.
-4. Accept the risks and click **Install**.
+Supports:
+- **Scraping API (`parse-everything.com`)**: Extract URL (`/api/v1/extract` — `10 cr` TLS / `50 cr` JS, `0 cr` on errors), Async Batch (`up to 100 URLs`), Batch Polling.
+- **Cloud Browser (`browser.parse-everything.com`)**: Headless Browser Scrape (`/v1/page/scrape` with CSS `waitForSelector`), Spawn/List/Close CDP Sessions (`/v1/sessions`).
 
 ---
 
-## 🔑 Setup Credentials
+## Installation in n8n
 
-1. Go to [parse-everything.com](https://parse-everything.com) and create a free account (10,000 free monthly requests).
-2. Copy your API Key (`pe_live_...`).
-3. In n8n, create a new credential for **Parse Everything API** and paste your key.
+1. Go to **Settings > Community Nodes**.
+2. Click **Install** and enter `n8n-nodes-parse-everything`.
+3. Create a **Parse Everything API** credential and paste your unified API key (`pe_live_...`).
 
 ---
 
-## 🚀 How to Publish to npm
+## Manual Build & Publish to npm
 
 ```bash
 cd AD/07_launches_and_integrations/n8n_node
 npm install
 npm run build
+npm login
 npm publish --access public
 ```

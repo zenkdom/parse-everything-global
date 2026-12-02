@@ -9,18 +9,19 @@ if os.path.exists(readme_path):
 
 setup(
     name="parse-everything",
-    version="1.1.4",
+    version="2.0.0",
     author="Parse Everything",
     author_email="support@parse-everything.com",
-    description="Official Python SDK for Parse Everything — Bypass Cloudflare Turnstile, Akamai & DataDome with TLS JA3/JA4 impersonation, GET/POST forwarding & 0-credit failure guarantee.",
+    description="Official Python SDK for Parse Everything — Anti-Bot Scraping API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://parse-everything.com",
     project_urls={
         "Homepage": "https://parse-everything.com",
+        "Cloud Browser": "https://browser.parse-everything.com",
         "Documentation": "https://parse-everything.com/docs.php",
-        "Source Code": "https://github.com/zenkdom/parse-everything",
-        "Bug Tracker": "https://github.com/zenkdom/parse-everything/issues",
+        "Source Code": "https://github.com/zenkdom/parse-everything-global",
+        "Bug Tracker": "https://github.com/zenkdom/parse-everything-global/issues",
     },
     packages=find_packages(),
     license="MIT",

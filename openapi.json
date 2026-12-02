@@ -126,7 +126,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "": "#/components/schemas/ScrapeResponse"
+                  "$ref": "#/components/schemas/ScrapeResponse"
                 }
               }
             }
@@ -353,6 +353,19 @@
               "category": "electronics",
               "page": 1
             }
+          },
+          "wait_for_selector": {
+            "type": "string",
+            "description": "CSS selector to wait for when render_js is true",
+            "example": "h1"
+          },
+          "proxy": {
+            "type": "string",
+            "description": "Custom HTTP/HTTPS/SOCKS5 proxy override URL"
+          },
+          "bypass_akamai": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -365,11 +378,15 @@
           },
           "timestamp": {
             "type": "string",
-            "example": "2026-10-28T12:00:00Z"
+            "example": "2026-12-02T12:00:00Z"
           },
           "engine_used": {
             "type": "string",
             "example": "curl_cffi_tls_chrome120"
+          },
+          "credits_charged": {
+            "type": "integer",
+            "example": 10
           },
           "data": {
             "type": "object",
@@ -393,6 +410,9 @@
               "protection_bypassed": {
                 "type": "string",
                 "example": "Cloudflare Turnstile"
+              },
+              "cleaned_text": {
+                "type": "string"
               },
               "full_html": {
                 "type": "string"

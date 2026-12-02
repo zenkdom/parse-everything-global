@@ -1,3 +1,24 @@
+# Release v2.0.0 — Cloud Browser CDP Cluster (`browser.parse-everything.com`) & Unified SDKs
+
+**Tag:** `v2.0.0`  
+**Date:** December 2026  
+**Target:** Python SDK (PyPI), Node.js SDK (npm), PHP Client (Packagist), n8n Community Node, OpenAPI Spec & Documentation
+
+---
+
+## What's New in v2.0.0
+
+- **Cloud Browser & CDP Support Across All SDKs**:
+  Added native helpers for `https://browser.parse-everything.com` (`createBrowserSession`, `listBrowserSessions`, `closeBrowserSession`, `/v1/page/scrape`, and `wss://.../connect` / `/cdp/:id` WebSocket CDP URL builders) using unified Parse Everything credentials & credits (`50 credits` per CDP attach or browser scrape, `0` on failure).
+- **Webhook HMAC-SHA256 Verification Helpers**:
+  Added timing-safe signature verification (`X-Parse-Signature: sha256=<hex>`) in Python, Node.js, and PHP clients.
+- **TypeScript & Field Alignment Fixes**:
+  Aligned `cleaned_text`, `wait_for_selector`, `proxy`, `bypass_akamai`, `quota`, and `session` across TypeScript `.d.ts`, LangChain DocumentLoader, OpenAPI schema, and docs.
+- **Complete n8n Community Node Package**:
+  Added `ParseEverythingApi.credentials.ts`, SVG node icon, `tsconfig.json`, and operations for Batch API & Cloud Browser (`/v1/page/scrape`, `/v1/sessions`).
+
+---
+
 # Release v1.1.4 — Official Support Contact & Package Metadata Update
 
 **Tag:** `v1.1.4`  

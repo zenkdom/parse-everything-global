@@ -1,36 +1,32 @@
 # Parse Everything — Python SDK
 
-[![PyPI version](https://img.shields.io/badge/pypi-v1.1.4-blue.svg)](https://pypi.org/project/parse-everything/)
-[![Free Credits](https://img.shields.io/badge/Free%20Tier-1%2C000%20Requests-green.svg)](https://parse-everything.com)
+[![PyPI version](https://img.shields.io/badge/pypi-v2.0.0-blue.svg)](https://pypi.org/project/parse-everything/)
+[![Free Credits](https://img.shields.io/badge/Free%20Tier-10%2C000%20Credits-green.svg)](https://parse-everything.com)
+[![Cloud Browser](https://img.shields.io/badge/Cloud%20Browser-Playwright%20CDP-blueviolet.svg)](https://browser.parse-everything.com)
 [![Python Versions](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://pypi.org/project/parse-everything/)
 
-Official lightweight Python client for [Parse Everything](https://parse-everything.com) — Enterprise Web Scraping & Anti-Bot Bypass API.
+Official lightweight Python client for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com) — Enterprise Web Scraping API and Remote Headless Chromium CDP Cluster.
 
-Effortlessly bypass **Cloudflare Turnstile**, **Cloudflare WAF (403 Forbidden)**, **Akamai Bot Manager**, **DataDome**, and **DDoS-Guard** with authentic TLS JA3/JA4 fingerprint impersonation.
-
-> 🛡️ **Zero Risk Policy:** Failed, blocked, or unreachable requests cost **0 credits**. You only pay for successful extractions (HTTP 200–399).
+- **Fast TLS Core (`render_js=False`)**: `10 credits` per HTTP 200–399 extraction.
+- **Full Chromium Render (`render_js=True`) / Cloud Browser CDP & `/v1/page/scrape`**: `50 credits` per successful extraction or CDP session attach.
+- **Zero-Risk Policy**: Failed, blocked, or unreachable requests always cost **0 credits**.
 
 ---
 
-## 🚀 Quick Install
+## Quick Install
 
 ```bash
 pip install parse-everything
 ```
 
-*(Zero heavy browser or binary dependencies required. Uses built-in standard library).*
+*(Zero heavy external dependencies. Uses Python standard library.)*
 
 ---
 
-## 🔑 Get Your API Key
+## Usage Examples
 
-Sign up at [parse-everything.com](https://parse-everything.com) to receive **10,000 free API credits** instantly.
+### 1. Single URL Scraping (`/api/v1/extract`)
 
----
-
-## 💡 Usage Examples
-
-### 1. Simple Scrape (Bypass Cloudflare Turnstile & WAF)
 ```python
 from parse_everything import ParseEverything
 
@@ -39,64 +35,68 @@ client = ParseEverything(api_key="pe_live_YOUR_API_KEY")
 result = client.scrape(
     target_url="https://parse-everything.com/demo/cloudflare",
     country_code="US",
-    render_js=True  # Full browser DOM execution with Turnstile solving
+    render_js=True,
+    selectors={"heading": "h1", "price": ".price"},
 )
 
 print("HTTP Status:", result["data"]["http_status"])
-print("Page Title:", result["data"]["page_title"])
-print("Protection Bypassed:", result["data"]["protection_bypassed"])
-print("HTML:", result["data"]["full_html"][:200])
+print("Title:", result["data"]["page_title"])
+print("Selectors:", result["data"]["selectors_data"])
 ```
 
-### 2. Extract Structured Data with CSS Selectors (LLM / RAG Ready)
+### 2. Clean Text Extraction (`cleaned_text`)
+
 ```python
 result = client.scrape(
-    target_url="https://example.com/products",
-    selectors={
-        "titles": "h2.product-title",
-        "prices": ".price",
-        "links": "a.buy-btn"
-    }
+    target_url="https://example.com/article",
+    extract_text=True,
+    render_js=False,  # Fast 10-credit TLS mode
 )
 
-print(result["data"]["selectors_data"])
+print(result["data"]["cleaned_text"])
 ```
 
-### 3. Extract Clean Text Only (Save 85% LLM Tokens)
+### 3. Cloud Browser: One-Shot Render & Playwright CDP (`browser.parse-everything.com`)
+
 ```python
-result = client.scrape(
-    target_url="https://news-site.com/article",
-    extract_text=True
+# Option A: Direct REST browser render (/v1/page/scrape)
+page = client.scrape_browser(
+    url="https://example.com",
+    wait_for_selector="h1",
+    extract_text=True,
 )
+print(page["page_title"], page["cleaned_text"])
 
-print(result["data"]["clean_text"])
+# Option B: Connect Playwright Sync/Async via WebSocket CDP
+cdp_ws = client.cdp_url(stealth=True, persistent=False)
+# -> pass cdp_ws into playwright: p.chromium.connect_over_cdp(cdp_ws)
+
+# Option C: Managed named session lifecycle
+sess = client.create_browser_session(session_id="my-profile-1", persistent=True, stealth=True)
+print("Attach CDP:", client.cdp_url(session_id=sess["sessionId"]))
+client.close_browser_session(sess["sessionId"])
 ```
 
-### 4. POST / PUT Request Forwarding (Scrape Internal APIs & Forms)
-```python
-# Easily scrape protected POST APIs or submit search forms:
-result = client.post(
-    url="https://target-store.com/api/v1/search",
-    json_body={"category": "electronics", "in_stock": True},
-    country_code="US"
-)
+### 4. Asynchronous Batch Scraping (Up to 100 URLs)
 
-print("HTTP Status:", result["data"]["http_status"])
-print("Payload:", result["data"]["full_html"])
-```
-
-### 5. Asynchronous Batch Scraping (Up to 100 URLs)
 ```python
 batch_job = client.batch(
     target_urls=[
         "https://example.com/page1",
         "https://example.com/page2",
-        "https://example.com/page3"
-    ]
+    ],
+    webhook_url="https://your-server.com/webhooks/parse",
 )
-print("Batch ID:", batch_job["batch_id"])
-
-# Poll progress
 status = client.get_batch(batch_job["batch_id"])
-print(f"Status: {status['job_status']} ({status['completed_urls']}/{status['total_urls']})")
+print(f"Progress: {status['progress_percent']}%")
+```
+
+### 5. Verify Outbound Webhook Signatures (`X-Parse-Signature`)
+
+```python
+is_valid = ParseEverything.verify_webhook_signature(
+    raw_body=request_body_bytes,
+    header_signature=request_headers.get("X-Parse-Signature", ""),
+    webhook_secret="whsec_your_secret",
+)
 ```

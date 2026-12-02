@@ -1,20 +1,19 @@
 <div align="center">
 
-# ⚡ Parse Everything — Enterprise Anti-Bot Bypass API & Web Extraction Engine
+# ⚡ Parse Everything — Enterprise Anti-Bot API & Cloud Browser Cluster
 
-**Bypass Cloudflare Turnstile, Cloudflare WAF, Akamai Bot Manager, and DataDome at wire speed.**  
-Powered by real **TLS JA3/JA4 browser fingerprint impersonation**, **Playwright stealth execution**, **Batch processing**, and **HMAC-SHA256 Webhooks**.
+**Bypass Cloudflare Turnstile, Cloudflare WAF, Akamai Bot Manager, and DataDome — via stateless REST API or stateful Playwright/Puppeteer Cloud Browser (`browser.parse-everything.com`).**
 
-[![PyPI version](https://img.shields.io/badge/pypi-v1.1.4-blue.svg?logo=pypi)](https://pypi.org/project/parse-everything/#metadata)
-[![npm version](https://img.shields.io/badge/npm-v1.1.4-red.svg?logo=npm)](https://www.npmjs.com/package/parse-everything)
-[![Packagist version](https://img.shields.io/badge/packagist-v1.1.4-orange.svg?logo=php)](https://packagist.org/packages/parse-everything/client)
+[![PyPI version](https://img.shields.io/badge/pypi-v2.0.0-blue.svg?logo=pypi)](https://pypi.org/project/parse-everything/#metadata)
+[![npm version](https://img.shields.io/badge/npm-v2.0.0-red.svg?logo=npm)](https://www.npmjs.com/package/parse-everything)
+[![Packagist version](https://img.shields.io/badge/packagist-v2.0.0-orange.svg?logo=php)](https://packagist.org/packages/parse-everything/client)
 [![SaaSHub](https://img.shields.io/badge/SaaSHub-Rate_%26_Review-1182c5.svg?logo=buffer)](https://www.saashub.com/parse-everything-alternatives)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-brightgreen.svg?logo=python)](https://python.org)
 [![Node 18+](https://img.shields.io/badge/node-18+-green.svg?logo=node.js)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Free Tier](https://img.shields.io/badge/Free_Tier-1%2C000_Credits%2Fmo-purple.svg)](https://parse-everything.com)
+[![Free Tier](https://img.shields.io/badge/Free_Tier-10%2C000_Credits%2Fmo-purple.svg)](https://parse-everything.com)
 
-[**Website & Live Dashboard**](https://parse-everything.com) • [**Python SDK**](#1-python-sdk) • [**Node.js SDK**](#2-nodejs--typescript-sdk) • [**PHP SDK**](#3-php-sdk-packagist) • [**cURL Quickstart**](#4-curl--rest-api) • [**SaaSHub Reviews**](#-community-reviews--alternatives)
+[**Website & Dashboard**](https://parse-everything.com) • [**Cloud Browser CDP**](https://browser.parse-everything.com) • [**Python SDK**](#1-python-sdk) • [**Node.js SDK**](#2-nodejs--typescript-sdk) • [**PHP SDK**](#3-php-sdk-packagist) • [**cURL**](#4-curl--rest-api) • [**SaaSHub Reviews**](#-community-reviews--alternatives)
 
 </div>
 
@@ -60,8 +59,8 @@ Parse Everything uses a high-performance **hybrid extraction architecture**:
 
 1. **Wire-Speed TLS / JA3 / JA4 Impersonation:** Emulates authentic Chrome 120+, Safari 15+, and Firefox HTTP/2 and TLS signatures via custom BoringSSL handshakes. Bypasses Cloudflare WAF, Akamai, and DataDome in **~300ms without spinning up a heavy browser**.
 2. **Stealth Headless Fallback:** If a target page requires an interactive challenge (Turnstile checkbox click, DataDome puzzle), requests seamlessly route to an isolated stealth browser pool that passes the challenge and captures the clearance cookies.
-3. **🛡️ 100% Free Failures (Zero-Risk Guarantee):** If a scrape fails, gets blocked, or returns a 4xx/5xx from the target, **you are charged exactly 0 credits**. You only pay for successful 200-OK extractions.
-4. **Strict 1:1 Pricing:** No sneaky 25x multipliers. 1 target URL = 1 credit.
+3. **🛡️ 100% Free Failures (Zero-Risk Guarantee):** If a scrape fails, gets blocked, or returns a 4xx/5xx from the target, **you are charged exactly 0 credits**. You only pay for HTTP 200–399 successes.
+4. **Transparent Flat Pricing (`10` / `50` credits):** Standard TLS extraction costs `10 credits`; headless JS rendering (`render_js: true`), Cloud Browser `/v1/page/scrape`, and CDP WebSocket attaches (`wss://browser.parse-everything.com/connect`) cost `50 credits`.
 
 ---
 
@@ -70,14 +69,14 @@ Parse Everything uses a high-performance **hybrid extraction architecture**:
 | Feature | FlareSolverr | ScrapingBee | ZenRows | **Parse Everything** |
 | :--- | :---: | :---: | :---: | :---: |
 | **Cloudflare Turnstile (2026)** | ❌ Often Breaks | ✅ Supported | ✅ Supported | **✅ Instant Bypass** |
-| **Akamai & DataDome** | ❌ Blocked | ⚠️ 25x Credit Cost | ⚠️ 20x Credit Cost | **✅ Supported (1 credit)** |
-| **RAM per Worker** | ~2 GB | Cloud | Cloud | **Cloud / ~30MB Local SDK** |
+| **Akamai & DataDome** | ❌ Blocked | ⚠️ High Multipliers | ⚠️ High Multipliers | **✅ Included (10–50 cr)** |
+| **Cloud Browser CDP** | ❌ Deprecated | ❌ REST Only | ⚠️ Separate Add-on | **✅ Unified Playwright/Puppeteer CDP** |
 | **Latency** | 6–15 seconds | 4–10 seconds | 3–8 seconds | **~300ms (TLS fast-path)** |
 | **Failed Scrape Cost** | N/A (Self-hosted) | Full Price | Full Price | **🛡️ 0 Credits (100% Free)** |
-| **Credit Multiplier** | Free (Self-host) | 5x–25x | 10x–30x | **1:1 Flat (No surprise fee)** |
+| **Credit Transparency** | Free (Self-host) | Up to 75x traps | Tiered add-ons | **10 cr TLS / 50 cr JS & CDP** |
 | **POST / Payload Forwarding** | ❌ Limited | ⚠️ Complex | ⚠️ Complex | **✅ Full (GET, POST, PUT, DEL)** |
-| **LLM & RAG Ready Mode** | ❌ Raw only | ❌ Extra plugin | ❌ Raw only | **✅ Auto Text / Markdown Clean** |
-| **Free Monthly Tier** | DIY | 10,000 calls (once) | 10,000 calls (once) | **🎁 10,000 calls / month recurring** |
+| **LLM & RAG Ready Mode** | ❌ Raw only | ❌ Extra plugin | ❌ Raw only | **✅ Clean `cleaned_text` Mode** |
+| **Free Monthly Tier** | DIY | 1,000 trial | 1,000 trial | **🎁 10,000 credits / month recurring** |
 
 ---
 

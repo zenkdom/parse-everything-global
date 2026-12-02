@@ -90,7 +90,7 @@ class ParseEverythingLoader(BaseLoader):
                 )
                 if resp.status_code == 200:
                     data = resp.json().get("data", {})
-                    content = data.get("clean_text") if self.extract_text else data.get("full_html", "")
+                    content = (data.get("cleaned_text") or data.get("clean_text", "")) if self.extract_text else data.get("full_html", "")
                     meta = {
                         "source": url,
                         "title": data.get("page_title", ""),

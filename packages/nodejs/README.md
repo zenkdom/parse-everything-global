@@ -1,78 +1,78 @@
 # parse-everything
 
-Official Node.js and TypeScript client for [Parse Everything](https://parse-everything.com) — Anti-Bot Bypass & Web Scraping API.
+Official Node.js and TypeScript SDK for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com) — Anti-Bot Scraping API and Remote Headless Chromium CDP Cluster.
 
-Bypass **Cloudflare Turnstile**, **Akamai Bot Manager**, and **DataDome** using authentic browser TLS JA3/JA4 impersonation.
-
-> 🛡️ **Zero Risk Policy:** Failed, blocked, or unreachable requests cost **0 credits**. You only pay for successful extractions (HTTP 200–399).
+- **Fast TLS Core (`render_js: false`)**: `10 credits` per successful extraction (HTTP 200–399).
+- **Full Chromium Render (`render_js: true`) / Cloud Browser CDP & `/v1/page/scrape`**: `50 credits` per successful extraction or CDP connect.
+- **Zero-Risk Policy**: Failed, blocked, or unreachable requests cost **0 credits**.
 
 ---
 
-## 📦 Installation
+## Installation
 
 ```bash
 npm install parse-everything
 ```
 
-*(Works with Node.js 18+ out of the box with zero external dependencies).*
+*(Requires Node.js 18+ with zero external runtime dependencies.)*
 
 ---
 
-## ⚡ Usage
+## Usage Examples
 
-```javascript
-const { ParseEverything } = require('parse-everything');
+### 1. Single URL Scraping (`/api/v1/extract`)
 
-const client = new ParseEverything('pe_live_YOUR_API_KEY');
-
-async function run() {
-    const res = await client.scrape({
-        target_url: 'https://parse-everything.com/demo/cloudflare',
-        country_code: 'US',
-        render_js: true
-    });
-
-    console.log('Status:', res.data.http_status);
-    console.log('Title:', res.data.page_title);
-    console.log('Engine:', res.engine_used);
-}
-
-run();
-```
-
-### POST / PUT Request Forwarding (APIs & Web Forms)
-```javascript
-// Scrape protected POST APIs or submit forms with anti-bot bypass
-const postRes = await client.post('https://example.com/api/search', {
-    category: 'hardware',
-    page: 1
-});
-console.log('API Status:', postRes.data.http_status);
-console.log('Result:', postRes.data.full_html);
-```
-
-### TypeScript / ES Modules
 ```typescript
 import { ParseEverything } from 'parse-everything';
 
 const client = new ParseEverything(process.env.PARSE_EVERYTHING_API_KEY!);
 
-const data = await client.scrape({
-    target_url: 'https://example.com/items',
-    selectors: {
-        titles: 'h2',
-        prices: '.price'
-    }
+const res = await client.scrape({
+  target_url: 'https://parse-everything.com/demo/cloudflare',
+  country_code: 'US',
+  render_js: true,
+  extract_text: true,
+  selectors: { titles: 'h1', prices: '.price' },
 });
-console.log(data.data.selectors_data);
+
+console.log('Status:', res.data.http_status);
+console.log('Clean Text:', res.data.cleaned_text);
+console.log('Selectors:', res.data.selectors_data);
+```
+
+### 2. Cloud Browser CDP & One-Shot Scrape (`browser.parse-everything.com`)
+
+```typescript
+// Direct headless browser render (/v1/page/scrape)
+const rendered = await client.scrapePage({
+  url: 'https://example.com',
+  waitForSelector: 'h1',
+  extractText: true,
+});
+console.log(rendered.page_title, rendered.cleaned_text);
+
+// Or connect Playwright / Puppeteer via WebSocket CDP
+const wsUrl = client.getCdpUrl({ stealth: true, persistent: false });
+// const browser = await chromium.connectOverCDP(wsUrl);
+```
+
+### 3. Verify Webhook HMAC Signature (`X-Parse-Signature`)
+
+```javascript
+const ok = ParseEverything.verifyWebhookSignature(
+  rawBodyString,
+  req.headers['x-parse-signature'],
+  process.env.PARSE_WEBHOOK_SECRET
+);
 ```
 
 ---
 
-## 🚀 How to Publish to npm
+## Manual Publish to npm
 
 ```bash
 cd AD/04_sdks_and_packages/nodejs_npm
+npm test
 npm login
 npm publish --access public
 ```
