@@ -1,10 +1,12 @@
 {
   "name": "n8n-nodes-parse-everything",
-  "version": "2.0.0",
-  "description": "n8n community node for Parse Everything Scraping API & Cloud Browser CDP Cluster (browser.parse-everything.com).",
+  "version": "2.1.0",
+  "description": "n8n community node for Parse Everything Scraping API, Web Screenshot API & Cloud Browser CDP Cluster (browser.parse-everything.com).",
   "keywords": [
     "n8n-community-node-package",
     "web-scraping",
+    "web-screenshot",
+    "screenshot-api",
     "cloudflare-bypass",
     "anti-bot",
     "turnstile",

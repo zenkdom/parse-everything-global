@@ -1,21 +1,20 @@
-# Release v2.0.0 — Cloud Browser CDP Cluster (`browser.parse-everything.com`) & Unified SDKs
+# Release v2.1.0 — Web Screenshot API & Synchronized v2.1.0 SDKs
 
-**Tag:** `v2.0.0`  
+**Tag:** `v2.1.0`  
 **Date:** December 2026  
-**Target:** Python SDK (PyPI), Node.js SDK (npm), PHP Client (Packagist), n8n Community Node, OpenAPI Spec & Documentation
+**Target:** Main API (`/api/v1/screenshot`), Cloud Browser (`/v1/page/screenshot`), Python SDK (PyPI), Node.js/TS SDK (npm), PHP Client (Packagist), n8n Community Node, OpenAPI Spec & Docs
 
 ---
 
-## What's New in v2.0.0
+## 📸 What's New in v2.1.0
 
-- **Cloud Browser & CDP Support Across All SDKs**:
-  Added native helpers for `https://browser.parse-everything.com` (`createBrowserSession`, `listBrowserSessions`, `closeBrowserSession`, `/v1/page/scrape`, and `wss://.../connect` / `/cdp/:id` WebSocket CDP URL builders) using unified Parse Everything credentials & credits (`50 credits` per CDP attach or browser scrape, `0` on failure).
-- **Webhook HMAC-SHA256 Verification Helpers**:
-  Added timing-safe signature verification (`X-Parse-Signature: sha256=<hex>`) in Python, Node.js, and PHP clients.
-- **TypeScript & Field Alignment Fixes**:
-  Aligned `cleaned_text`, `wait_for_selector`, `proxy`, `bypass_akamai`, `quota`, and `session` across TypeScript `.d.ts`, LangChain DocumentLoader, OpenAPI schema, and docs.
-- **Complete n8n Community Node Package**:
-  Added `ParseEverythingApi.credentials.ts`, SVG node icon, `tsconfig.json`, and operations for Batch API & Cloud Browser (`/v1/page/scrape`, `/v1/sessions`).
+- **Web Screenshot API (`/api/v1/screenshot` & `/v1/page/screenshot`)**:
+  Capture crisp full-page, viewport, or CSS selector screenshots (`png`, `jpeg`, `webp`) with dark mode, HiDPI/Retina DPR (`1x–3x`), automatic ad/cookie banner blocking, `hide_selectors`, transparent PNG background, SSRF protection, and `0-credit` guarantee on errors. Supports both base64 JSON metadata and direct binary image streaming (`response_type: "binary"`).
+- **Updated Official SDKs (`v2.1.0`)**:
+  - **Python SDK (`parse-everything`)**: Added `client.screenshot(...)` and `client.screenshot_browser(...)` with JSON/binary bytes modes and `save_to` file helper.
+  - **Node.js & TypeScript SDK (`parse-everything`)**: Added typed `client.screenshot(...)` and `client.screenshotPage(...)` returning `ScreenshotResponse` or binary `Buffer`.
+  - **PHP SDK (`parse-everything/client`)**: Added `$client->screenshot(...)` and `$client->screenshotPage(...)` supporting array JSON and raw binary string output.
+  - **n8n Community Node (`n8n-nodes-parse-everything`)**: Added **Take Screenshot** operations under both Scraping API and Cloud Browser with binary file output support.
 
 ---
 

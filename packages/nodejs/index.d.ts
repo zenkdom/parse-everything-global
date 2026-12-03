@@ -130,6 +130,67 @@ export interface BrowserScrapeResponse {
   html: string;
 }
 
+export type ScreenshotFormat = 'png' | 'jpeg' | 'webp';
+
+export interface ScreenshotOptions {
+  target_url?: string;
+  url?: string;
+  format?: ScreenshotFormat;
+  quality?: number;
+  full_page?: boolean;
+  fullPage?: boolean;
+  width?: number;
+  height?: number;
+  device_scale_factor?: number;
+  deviceScaleFactor?: number;
+  is_mobile?: boolean;
+  isMobile?: boolean;
+  dark_mode?: boolean;
+  darkMode?: boolean;
+  block_ads?: boolean;
+  blockAds?: boolean;
+  omit_background?: boolean;
+  omitBackground?: boolean;
+  selector?: string;
+  wait_for_selector?: string;
+  waitForSelector?: string;
+  hide_selectors?: string[];
+  hideSelectors?: string[];
+  delay_ms?: number;
+  delayMs?: number;
+  timeout?: number;
+  proxy?: string;
+  stealth?: boolean;
+  user_agent?: string;
+  userAgent?: string;
+  response_type?: 'json' | 'binary';
+  responseType?: 'json' | 'binary';
+}
+
+export interface BrowserScreenshotOptions extends Omit<ScreenshotOptions, 'target_url'> {
+  url: string;
+  proxyServer?: string;
+}
+
+export interface ScreenshotResponse {
+  status: string;
+  url: string;
+  final_url: string;
+  http_status: number;
+  page_title: string;
+  format: ScreenshotFormat;
+  mime_type: string;
+  width: number;
+  height: number;
+  full_page: boolean;
+  size_bytes: number;
+  execution_time_seconds: number;
+  credits_charged: number;
+  quota?: QuotaInfo | null;
+  image_base64: string;
+  data_uri: string;
+}
+
 export class ParseEverythingError extends Error {
   statusCode: number | null;
   responseBody: string | null;
@@ -164,6 +225,12 @@ export class ParseEverything {
   getBrowserSession(sessionId: string): Promise<Record<string, unknown>>;
   closeBrowserSession(sessionId: string): Promise<{ status: string; sessionId: string }>;
   scrapePage(options: BrowserScrapeOptions): Promise<BrowserScrapeResponse>;
+  screenshot(options: ScreenshotOptions & { response_type: 'binary' }): Promise<Buffer>;
+  screenshot(options: ScreenshotOptions & { responseType: 'binary' }): Promise<Buffer>;
+  screenshot(options: ScreenshotOptions): Promise<ScreenshotResponse>;
+  screenshotPage(options: BrowserScreenshotOptions & { response_type: 'binary' }): Promise<Buffer>;
+  screenshotPage(options: BrowserScreenshotOptions & { responseType: 'binary' }): Promise<Buffer>;
+  screenshotPage(options: BrowserScreenshotOptions): Promise<ScreenshotResponse>;
 
   getAccountSettings(): Promise<Record<string, unknown>>;
   updateAccountSettings(settings: Record<string, unknown>): Promise<Record<string, unknown>>;

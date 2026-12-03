@@ -1,12 +1,12 @@
 <div align="center">
 
-# ⚡ Parse Everything — Enterprise Anti-Bot API & Cloud Browser Cluster
+# ⚡ Parse Everything — Enterprise Anti-Bot API, Web Screenshot API & Cloud Browser Cluster
 
-**Bypass Cloudflare Turnstile, Cloudflare WAF, Akamai Bot Manager, and DataDome — via stateless REST API or stateful Playwright/Puppeteer Cloud Browser (`browser.parse-everything.com`).**
+**Bypass Cloudflare Turnstile, Cloudflare WAF, Akamai Bot Manager, and DataDome — capture full-page screenshots via REST API or control headless Chromium via CDP (`browser.parse-everything.com`).**
 
-[![PyPI version](https://img.shields.io/badge/pypi-v2.0.0-blue.svg?logo=pypi)](https://pypi.org/project/parse-everything/#metadata)
-[![npm version](https://img.shields.io/badge/npm-v2.0.0-red.svg?logo=npm)](https://www.npmjs.com/package/parse-everything)
-[![Packagist version](https://img.shields.io/badge/packagist-v2.0.0-orange.svg?logo=php)](https://packagist.org/packages/parse-everything/client)
+[![PyPI version](https://img.shields.io/badge/pypi-v2.1.0-blue.svg?logo=pypi)](https://pypi.org/project/parse-everything/#metadata)
+[![npm version](https://img.shields.io/badge/npm-v2.1.0-red.svg?logo=npm)](https://www.npmjs.com/package/parse-everything)
+[![Packagist version](https://img.shields.io/badge/packagist-v2.1.0-orange.svg?logo=php)](https://packagist.org/packages/parse-everything/client)
 [![SaaSHub](https://img.shields.io/badge/SaaSHub-Rate_%26_Review-1182c5.svg?logo=buffer)](https://www.saashub.com/parse-everything-alternatives)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-brightgreen.svg?logo=python)](https://python.org)
 [![Node 18+](https://img.shields.io/badge/node-18+-green.svg?logo=node.js)](https://nodejs.org)
@@ -70,6 +70,7 @@ Parse Everything uses a high-performance **hybrid extraction architecture**:
 | :--- | :---: | :---: | :---: | :---: |
 | **Cloudflare Turnstile (2026)** | ❌ Often Breaks | ✅ Supported | ✅ Supported | **✅ Instant Bypass** |
 | **Akamai & DataDome** | ❌ Blocked | ⚠️ High Multipliers | ⚠️ High Multipliers | **✅ Included (10–50 cr)** |
+| **Web Screenshot API** | ❌ No | ⚠️ Extra Cost / Slow | ⚠️ Limited | **✅ PNG/JPEG/WebP + Dark Mode (`50 cr`)** |
 | **Cloud Browser CDP** | ❌ Deprecated | ❌ REST Only | ⚠️ Separate Add-on | **✅ Unified Playwright/Puppeteer CDP** |
 | **Latency** | 6–15 seconds | 4–10 seconds | 3–8 seconds | **~300ms (TLS fast-path)** |
 | **Failed Scrape Cost** | N/A (Self-hosted) | Full Price | Full Price | **🛡️ 0 Credits (100% Free)** |
@@ -260,6 +261,22 @@ Content-Type: application/json
 }
 ```
 
+### 5. Web Screenshot API (`/api/v1/screenshot` & `/v1/page/screenshot`)
+Render clean PNG, JPEG, or WebP screenshots of any public webpage behind Cloudflare with automatic cookie-banner/ad blocking, dark mode, CSS selector cropping, Retina DPR (`1x–3x`), and **0 credits on errors**:
+
+```python
+shot = client.screenshot(
+    target_url="https://example.com",
+    format="webp",
+    full_page=True,
+    dark_mode=True,
+    block_ads=True,
+    hide_selectors=[".cookie-banner"],
+    save_to="page.webp",
+)
+print(shot["width"], shot["height"], shot["size_bytes"])
+```
+
 ---
 
 ## 📦 Packages & Ecosystem
@@ -270,7 +287,7 @@ Content-Type: application/json
 | **`parse-everything`** | **npm** (Node.js/TS) | [`npm install parse-everything`](https://www.npmjs.com/package/parse-everything) ([`packages/nodejs`](packages/nodejs)) | Stable |
 | **`parse-everything/client`** | **Packagist** (PHP) | [`composer require parse-everything/client`](https://packagist.org/packages/parse-everything/client) ([GitHub Repository](https://github.com/zenkdom/parse-everything)) | Stable |
 | **LangChain DocumentLoader** | **Python** | [LangChain Integration Guide](integrations/langchain) | Ready |
-| **n8n Community Node** | **n8n** | [n8n Node Guide](integrations/n8n) | Ready |
+| **n8n Community Node** | **n8n** | `npm install n8n-nodes-parse-everything` ([`integrations/n8n`](integrations/n8n)) | Ready |
 | **OpenAPI 3.0 Spec** | **REST / Swagger** | [`openapi.json`](openapi.json) | Production |
 
 *(Note: The PHP client and backend services are maintained in the separate [zenkdom/parse-everything](https://github.com/zenkdom/parse-everything) repository).*

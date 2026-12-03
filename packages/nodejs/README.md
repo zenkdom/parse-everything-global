@@ -1,9 +1,9 @@
 # parse-everything
 
-Official Node.js and TypeScript SDK for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com) — Anti-Bot Scraping API and Remote Headless Chromium CDP Cluster.
+Official Node.js and TypeScript SDK for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com) — Anti-Bot Scraping API, Web Screenshot API, and Remote Headless Chromium CDP Cluster.
 
 - **Fast TLS Core (`render_js: false`)**: `10 credits` per successful extraction (HTTP 200–399).
-- **Full Chromium Render (`render_js: true`) / Cloud Browser CDP & `/v1/page/scrape`**: `50 credits` per successful extraction or CDP connect.
+- **Full Chromium Render (`render_js: true`) / Web Screenshot API / Cloud Browser CDP**: `50 credits` per successful extraction or screenshot.
 - **Zero-Risk Policy**: Failed, blocked, or unreachable requests cost **0 credits**.
 
 ---
@@ -56,7 +56,33 @@ const wsUrl = client.getCdpUrl({ stealth: true, persistent: false });
 // const browser = await chromium.connectOverCDP(wsUrl);
 ```
 
-### 3. Verify Webhook HMAC Signature (`X-Parse-Signature`)
+### 3. Web Screenshot API (`/api/v1/screenshot` & `/v1/page/screenshot`)
+
+```typescript
+import fs from 'node:fs';
+
+// JSON response with metadata + base64 image
+const shot = await client.screenshot({
+  target_url: 'https://example.com',
+  format: 'webp',
+  full_page: true,
+  dark_mode: true,
+  block_ads: true,
+  hide_selectors: ['.cookie-banner'],
+});
+console.log(shot.width, shot.height, shot.size_bytes);
+
+// Direct binary Buffer (PNG / JPEG / WebP) via Cloud Browser
+const pngBuffer = await client.screenshotPage({
+  url: 'https://example.com',
+  format: 'png',
+  device_scale_factor: 2,
+  responseType: 'binary',
+});
+fs.writeFileSync('hero.png', pngBuffer);
+```
+
+### 4. Verify Webhook HMAC Signature (`X-Parse-Signature`)
 
 ```javascript
 const ok = ParseEverything.verifyWebhookSignature(

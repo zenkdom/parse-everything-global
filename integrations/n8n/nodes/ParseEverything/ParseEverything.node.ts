@@ -25,7 +25,7 @@ export class ParseEverything implements INodeType {
     version: 1,
     subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
     description:
-      'Bypass Cloudflare, Akamai & DataDome via Scraping API or control remote Chromium via Cloud Browser',
+      'Capture PNG/JPEG/WebP screenshots or bypass Cloudflare, Akamai & DataDome via Scraping API and Cloud Browser',
     defaults: {
       name: 'Parse Everything',
     },
@@ -72,6 +72,11 @@ export class ParseEverything implements INodeType {
             action: 'Extract a URL with anti-bot bypass',
           },
           {
+            name: 'Take Screenshot (/api/v1/screenshot)',
+            value: 'screenshot',
+            action: 'Capture PNG/JPEG/WebP website screenshot',
+          },
+          {
             name: 'Submit Batch (/api/v1/batch)',
             value: 'batchCreate',
             action: 'Queue up to 100 URLs asynchronously',
@@ -99,6 +104,11 @@ export class ParseEverything implements INodeType {
             name: 'Scrape Page in Chromium (/v1/page/scrape)',
             value: 'pageScrape',
             action: 'Render a page in Cloud Browser',
+          },
+          {
+            name: 'Take Screenshot (/v1/page/screenshot)',
+            value: 'pageScreenshot',
+            action: 'Capture a screenshot in Cloud Browser',
           },
           {
             name: 'Spawn CDP Session (/v1/sessions)',
@@ -433,6 +443,169 @@ export class ParseEverything implements INodeType {
           },
         },
       },
+
+      // ---- Web Screenshot API (Scraping API & Cloud Browser) ----
+      {
+        displayName: 'Target URL',
+        name: 'screenshotUrl',
+        type: 'string',
+        default: '',
+        placeholder: 'https://example.com',
+        required: true,
+        displayOptions: {
+          show: {
+            operation: ['screenshot', 'pageScreenshot'],
+          },
+        },
+        description: 'Public HTTP/HTTPS URL to capture',
+      },
+      {
+        displayName: 'Image Format',
+        name: 'screenshotFormat',
+        type: 'options',
+        options: [
+          { name: 'PNG (Lossless / Transparent)', value: 'png' },
+          { name: 'WebP (Smallest Size)', value: 'webp' },
+          { name: 'JPEG (Fast Compressed)', value: 'jpeg' },
+        ],
+        default: 'png',
+        displayOptions: {
+          show: {
+            operation: ['screenshot', 'pageScreenshot'],
+          },
+        },
+      },
+      {
+        displayName: 'Full Page Screenshot',
+        name: 'screenshotFullPage',
+        type: 'boolean',
+        default: false,
+        displayOptions: {
+          show: {
+            operation: ['screenshot', 'pageScreenshot'],
+          },
+        },
+        description: 'Capture full scrollable document height instead of viewport only',
+      },
+      {
+        displayName: 'Output As Binary File',
+        name: 'screenshotOutputBinary',
+        type: 'boolean',
+        default: true,
+        displayOptions: {
+          show: {
+            operation: ['screenshot', 'pageScreenshot'],
+          },
+        },
+        description: 'Attach captured image in n8n binary data (data) alongside metadata, or return base64 JSON',
+      },
+      {
+        displayName: 'Screenshot Options',
+        name: 'screenshotOptions',
+        type: 'collection',
+        placeholder: 'Add Option',
+        default: {},
+        displayOptions: {
+          show: {
+            operation: ['screenshot', 'pageScreenshot'],
+          },
+        },
+        options: [
+          {
+            displayName: 'Viewport Width (px)',
+            name: 'width',
+            type: 'number',
+            default: 1280,
+            typeOptions: { minValue: 320, maxValue: 3840 },
+          },
+          {
+            displayName: 'Viewport Height (px)',
+            name: 'height',
+            type: 'number',
+            default: 800,
+            typeOptions: { minValue: 240, maxValue: 2160 },
+          },
+          {
+            displayName: 'Image Quality (JPEG/WebP)',
+            name: 'quality',
+            type: 'number',
+            default: 85,
+            typeOptions: { minValue: 1, maxValue: 100 },
+          },
+          {
+            displayName: 'Device Scale Factor (DPR)',
+            name: 'deviceScaleFactor',
+            type: 'number',
+            default: 1,
+            typeOptions: { minValue: 1, maxValue: 3 },
+          },
+          {
+            displayName: 'Dark Mode (prefers-color-scheme: dark)',
+            name: 'darkMode',
+            type: 'boolean',
+            default: false,
+          },
+          {
+            displayName: 'Mobile Viewport',
+            name: 'isMobile',
+            type: 'boolean',
+            default: false,
+          },
+          {
+            displayName: 'Block Ads & Cookie Banners',
+            name: 'blockAds',
+            type: 'boolean',
+            default: true,
+          },
+          {
+            displayName: 'Transparent Background (PNG)',
+            name: 'omitBackground',
+            type: 'boolean',
+            default: false,
+          },
+          {
+            displayName: 'Crop CSS Selector',
+            name: 'selector',
+            type: 'string',
+            default: '',
+            placeholder: '#pricing-table',
+          },
+          {
+            displayName: 'Wait For CSS Selector',
+            name: 'waitForSelector',
+            type: 'string',
+            default: '',
+            placeholder: '.loaded',
+          },
+          {
+            displayName: 'Hide CSS Selectors (Comma-separated)',
+            name: 'hideSelectors',
+            type: 'string',
+            default: '',
+            placeholder: '.cookie-banner, .chat-widget',
+          },
+          {
+            displayName: 'Wait Delay (ms)',
+            name: 'delayMs',
+            type: 'number',
+            default: 400,
+            typeOptions: { minValue: 0, maxValue: 15000 },
+          },
+          {
+            displayName: 'Stealth Anti-Detect',
+            name: 'stealth',
+            type: 'boolean',
+            default: true,
+          },
+          {
+            displayName: 'Custom Proxy URL',
+            name: 'proxy',
+            type: 'string',
+            default: '',
+            placeholder: 'socks5://user:pass@host:1080',
+          },
+        ],
+      },
     ],
   };
 
@@ -551,6 +724,65 @@ export class ParseEverything implements INodeType {
             json: true,
           });
           returnData.push({ json: response });
+        } else if (operation === 'screenshot' || operation === 'pageScreenshot') {
+          const targetUrl = (this.getNodeParameter('screenshotUrl', i) as string).trim();
+          const format = (this.getNodeParameter('screenshotFormat', i, 'png') as string) || 'png';
+          const fullPage = this.getNodeParameter('screenshotFullPage', i, false) as boolean;
+          const outputBinary = this.getNodeParameter('screenshotOutputBinary', i, true) as boolean;
+          const opts = (this.getNodeParameter('screenshotOptions', i, {}) as Record<string, any>) || {};
+
+          const isBrowser = resource === 'cloudBrowser';
+          const payload: Record<string, any> = {
+            [isBrowser ? 'url' : 'target_url']: targetUrl,
+            format,
+            full_page: fullPage,
+            response_type: 'json',
+          };
+          if (opts.width) payload.width = Number(opts.width);
+          if (opts.height) payload.height = Number(opts.height);
+          if (opts.quality) payload.quality = Number(opts.quality);
+          if (opts.deviceScaleFactor) payload.device_scale_factor = Number(opts.deviceScaleFactor);
+          if (opts.darkMode !== undefined) payload.dark_mode = Boolean(opts.darkMode);
+          if (opts.isMobile !== undefined) payload.is_mobile = Boolean(opts.isMobile);
+          if (opts.blockAds !== undefined) payload.block_ads = Boolean(opts.blockAds);
+          if (opts.omitBackground !== undefined) payload.omit_background = Boolean(opts.omitBackground);
+          if (opts.selector) payload.selector = String(opts.selector).trim();
+          if (opts.waitForSelector) payload.wait_for_selector = String(opts.waitForSelector).trim();
+          if (opts.hideSelectors) {
+            payload.hide_selectors = String(opts.hideSelectors)
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean);
+          }
+          if (opts.delayMs !== undefined) payload.delay_ms = Number(opts.delayMs);
+          if (opts.stealth !== undefined) payload.stealth = Boolean(opts.stealth);
+          if (opts.proxy) payload[isBrowser ? 'proxyServer' : 'proxy'] = String(opts.proxy).trim();
+
+          const endpoint = isBrowser
+            ? 'https://browser.parse-everything.com/v1/page/screenshot'
+            : 'https://parse-everything.com/api/v1/screenshot';
+
+          response = await this.helpers.request({
+            method: 'POST',
+            url: endpoint,
+            headers,
+            body: payload,
+            json: true,
+          });
+
+          if (outputBinary && response && typeof response.image_base64 === 'string') {
+            const nodeBuffer = (globalThis as any).Buffer.from(response.image_base64, 'base64');
+            const imgFormat = String(response.format || format || 'png').toLowerCase();
+            const mimeType = String(response.mime_type || `image/${imgFormat}`);
+            const binaryData = await this.helpers.prepareBinaryData(nodeBuffer, `screenshot.${imgFormat}`, mimeType);
+            const { image_base64, data_uri, ...meta } = response;
+            returnData.push({
+              json: meta,
+              binary: { data: binaryData },
+            });
+          } else {
+            returnData.push({ json: response });
+          }
         } else if (resource === 'cloudBrowser' && operation === 'createSession') {
           const sessionId = (this.getNodeParameter('browserSessionId', i, '') as string).trim();
           const stealth = this.getNodeParameter('browserStealth', i, true) as boolean;

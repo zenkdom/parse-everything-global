@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Parse Everything — Enterprise Anti-Bot & Web Scraping API",
-    "description": "High-performance web extraction API with TLS JA3/JA4 browser impersonation, Cloudflare Turnstile, Akamai & DataDome bypass engine, Batch API & Webhooks.",
-    "version": "2.0.0",
+    "title": "Parse Everything — Enterprise Anti-Bot, Web Screenshot & Scraping API",
+    "description": "High-performance web extraction & screenshot API with TLS JA3/JA4 browser impersonation, Cloudflare Turnstile, Akamai & DataDome bypass engine, Batch API & Webhooks.",
+    "version": "2.1.0",
     "contact": {
       "name": "Parse Everything Support",
       "url": "https://parse-everything.com",
@@ -130,6 +130,101 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/screenshot": {
+      "post": {
+        "summary": "Capture Website Screenshot (PNG / JPEG / WebP)",
+        "description": "Renders any target URL in a pre-warmed Stealth Chromium browser and returns a full-page, viewport, or CSS-element screenshot in JSON (base64 + metadata) or raw binary image bytes. Costs 50 credits on HTTP 200-399 and 0 credits on failures.",
+        "operationId": "captureScreenshot",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "RapidApiAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenshotRequest"
+              },
+              "example": {
+                "target_url": "https://example.com",
+                "format": "png",
+                "full_page": true,
+                "width": 1440,
+                "height": 900,
+                "dark_mode": true,
+                "block_ads": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Screenshot captured successfully (JSON or binary image)"
+          },
+          "401": {
+            "description": "Unauthorized — Missing API key"
+          },
+          "403": {
+            "description": "Forbidden — Invalid key or SSRF blocked"
+          },
+          "429": {
+            "description": "Quota or rate limit exceeded"
+          }
+        }
+      },
+      "get": {
+        "summary": "Capture Website Screenshot via GET",
+        "description": "GET variant of the Web Screenshot API supporting query parameters and binary or JSON output.",
+        "operationId": "captureScreenshotGet",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          },
+          {
+            "RapidApiAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "target_url",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Target HTTP/HTTPS webpage URL"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["png", "jpeg", "webp"], "default": "png" }
+          },
+          {
+            "name": "full_page",
+            "in": "query",
+            "schema": { "type": "boolean", "default": false }
+          },
+          {
+            "name": "dark_mode",
+            "in": "query",
+            "schema": { "type": "boolean", "default": false }
+          },
+          {
+            "name": "response_type",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["json", "binary"], "default": "json" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Screenshot captured successfully"
           }
         }
       }
@@ -439,6 +534,28 @@
               }
             }
           }
+        }
+      },
+      "ScreenshotRequest": {
+        "type": "object",
+        "required": ["target_url"],
+        "properties": {
+          "target_url": { "type": "string", "example": "https://example.com" },
+          "format": { "type": "string", "enum": ["png", "jpeg", "webp"], "default": "png" },
+          "quality": { "type": "integer", "minimum": 1, "maximum": 100, "default": 85 },
+          "full_page": { "type": "boolean", "default": false },
+          "width": { "type": "integer", "minimum": 320, "maximum": 3840, "default": 1920 },
+          "height": { "type": "integer", "minimum": 240, "maximum": 2160, "default": 1080 },
+          "device_scale_factor": { "type": "number", "minimum": 1, "maximum": 3, "default": 1 },
+          "is_mobile": { "type": "boolean", "default": false },
+          "dark_mode": { "type": "boolean", "default": false },
+          "block_ads": { "type": "boolean", "default": false },
+          "omit_background": { "type": "boolean", "default": false },
+          "selector": { "type": "string" },
+          "wait_for_selector": { "type": "string" },
+          "hide_selectors": { "type": "array", "items": { "type": "string" } },
+          "delay_ms": { "type": "integer", "minimum": 0, "maximum": 15000, "default": 400 },
+          "response_type": { "type": "string", "enum": ["json", "binary"], "default": "json" }
         }
       },
       "BatchRequest": {

@@ -3,8 +3,8 @@
 Official n8n Community Node for [Parse Everything](https://parse-everything.com) & [Cloud Browser](https://browser.parse-everything.com).
 
 Supports:
-- **Scraping API (`parse-everything.com`)**: Extract URL (`/api/v1/extract` — `10 cr` TLS / `50 cr` JS, `0 cr` on errors), Async Batch (`up to 100 URLs`), Batch Polling.
-- **Cloud Browser (`browser.parse-everything.com`)**: Headless Browser Scrape (`/v1/page/scrape` with CSS `waitForSelector`), Spawn/List/Close CDP Sessions (`/v1/sessions`).
+- **Scraping API (`parse-everything.com`)**: Extract URL (`/api/v1/extract` — `10 cr` TLS / `50 cr` JS, `0 cr` on errors), **Web Screenshot API** (`/api/v1/screenshot` — PNG/JPEG/WebP, full page, dark mode, ad-blocking, binary or base64 JSON), Async Batch (`up to 100 URLs`), Batch Polling.
+- **Cloud Browser (`browser.parse-everything.com`)**: Headless Browser Scrape (`/v1/page/scrape` with CSS `waitForSelector`), **Headless Screenshot** (`/v1/page/screenshot`), Spawn/List/Close CDP Sessions (`/v1/sessions`).
 
 ---
 

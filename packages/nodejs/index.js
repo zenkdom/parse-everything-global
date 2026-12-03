@@ -28,14 +28,14 @@ class ParseEverything {
     this.apiKey = String(apiKey).trim();
     this.baseUrl = (options.baseUrl || 'https://parse-everything.com').replace(/\/+$/, '');
     this.browserUrl = (options.browserUrl || 'https://browser.parse-everything.com').replace(/\/+$/, '');
-    this.userAgent = 'ParseEverything-NodeSDK/2.0.0';
+    this.userAgent = 'ParseEverything-NodeSDK/2.1.0';
   }
 
-  async _request(url, { method = 'GET', body = undefined, errorPrefix = 'API Error' } = {}) {
+  async _request(url, { method = 'GET', body = undefined, errorPrefix = 'API Error', binary = false } = {}) {
     const headers = {
       Authorization: `Bearer ${this.apiKey}`,
       'User-Agent': this.userAgent,
-      Accept: 'application/json',
+      Accept: binary ? '*/*' : 'application/json',
     };
     const fetchOpts = { method, headers };
     if (body !== undefined) {
@@ -44,6 +44,10 @@ class ParseEverything {
     }
 
     const res = await fetch(url, fetchOpts);
+    if (binary && res.ok) {
+      return Buffer.from(await res.arrayBuffer());
+    }
+
     const raw = await res.text();
     let parsed = null;
     try {
@@ -187,6 +191,58 @@ class ParseEverything {
         ...options,
       },
       errorPrefix: 'Browser Scrape Error',
+    });
+  }
+
+  _buildScreenshotRequest(options, urlField = 'target_url') {
+    const targetUrl = options?.target_url || options?.url;
+    if (!targetUrl) {
+      throw new Error('options.target_url (or options.url) is required for screenshot');
+    }
+    const responseType = (options.response_type || options.responseType || 'json').toLowerCase();
+    const payload = {
+      format: 'png',
+      full_page: false,
+      width: 1280,
+      height: 800,
+      ...options,
+      [urlField]: targetUrl,
+      response_type: responseType,
+    };
+    return {
+      payload,
+      binary: responseType === 'binary',
+    };
+  }
+
+  /**
+   * Capture a full-page, viewport, or CSS element screenshot via parse-everything.com (/api/v1/screenshot).
+   * Returns ScreenshotResponse JSON by default, or Buffer when response_type / responseType is 'binary'.
+   */
+  async screenshot(options) {
+    const { payload, binary } = this._buildScreenshotRequest(options, 'target_url');
+    return this._request(`${this.baseUrl}/api/v1/screenshot`, {
+      method: 'POST',
+      body: payload,
+      errorPrefix: 'Screenshot Error',
+      binary,
+    });
+  }
+
+  /**
+   * Capture a Chromium screenshot directly on browser.parse-everything.com (/v1/page/screenshot).
+   * Returns ScreenshotResponse JSON by default, or Buffer when responseType / response_type is 'binary'.
+   */
+  async screenshotPage(options) {
+    const { payload, binary } = this._buildScreenshotRequest(options, 'url');
+    return this._request(`${this.browserUrl}/v1/page/screenshot`, {
+      method: 'POST',
+      body: {
+        timeout: 30000,
+        ...payload,
+      },
+      errorPrefix: 'Browser Screenshot Error',
+      binary,
     });
   }
 

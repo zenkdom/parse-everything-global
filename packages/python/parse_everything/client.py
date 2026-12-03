@@ -1,6 +1,8 @@
+import base64
 import hashlib
 import hmac
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -27,7 +29,7 @@ class ParseEverything:
         print(res["data"]["page_title"])
     """
 
-    USER_AGENT = "ParseEverything-PythonSDK/2.0.0"
+    USER_AGENT = "ParseEverything-PythonSDK/2.1.0"
 
     def __init__(
         self,
@@ -48,11 +50,12 @@ class ParseEverything:
         payload: Optional[Dict[str, Any]] = None,
         timeout: int = 45,
         error_prefix: str = "API Error",
-    ) -> Dict[str, Any]:
+        expect_binary: bool = False,
+    ) -> Any:
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "User-Agent": self.USER_AGENT,
-            "Accept": "application/json",
+            "Accept": "*/*" if expect_binary else "application/json",
         }
         data_bytes = None
         if payload is not None:
@@ -62,7 +65,10 @@ class ParseEverything:
         req = urllib.request.Request(url, data=data_bytes, headers=headers, method=method.upper())
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
+                raw_bytes = resp.read()
+                if expect_binary:
+                    return raw_bytes
+                raw = raw_bytes.decode("utf-8", errors="replace")
                 return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as e:
             body_resp = e.read().decode("utf-8", errors="replace")
@@ -344,6 +350,212 @@ class ParseEverything:
             timeout=max(35, int(timeout / 1000) + 15),
             error_prefix="Browser Scrape Error",
         )
+
+    @staticmethod
+    def _build_screenshot_payload(
+        target_url: str,
+        url_key: str = "target_url",
+        format: str = "png",
+        quality: int = 85,
+        full_page: bool = False,
+        width: int = 1280,
+        height: int = 800,
+        device_scale_factor: float = 1.0,
+        is_mobile: bool = False,
+        dark_mode: bool = False,
+        block_ads: Optional[bool] = None,
+        omit_background: bool = False,
+        selector: Optional[str] = None,
+        wait_for_selector: Optional[str] = None,
+        hide_selectors: Optional[List[str]] = None,
+        delay_ms: int = 400,
+        timeout: int = 30,
+        proxy: Optional[str] = None,
+        stealth: Optional[bool] = None,
+        user_agent: Optional[str] = None,
+        response_type: str = "json",
+    ) -> Dict[str, Any]:
+        clean_url = (target_url or "").strip()
+        if not clean_url:
+            raise ValueError("target_url (or url) is required for screenshots")
+
+        payload: Dict[str, Any] = {
+            url_key: clean_url,
+            "format": (format or "png").lower(),
+            "quality": int(quality),
+            "full_page": bool(full_page),
+            "width": int(width),
+            "height": int(height),
+            "device_scale_factor": float(device_scale_factor),
+            "is_mobile": bool(is_mobile),
+            "dark_mode": bool(dark_mode),
+            "omit_background": bool(omit_background),
+            "delay_ms": int(delay_ms),
+            "timeout": int(timeout),
+            "response_type": (response_type or "json").lower(),
+        }
+        if block_ads is not None:
+            payload["block_ads"] = bool(block_ads)
+        if selector:
+            payload["selector"] = selector
+        if wait_for_selector:
+            payload["wait_for_selector"] = wait_for_selector
+        if hide_selectors:
+            payload["hide_selectors"] = list(hide_selectors)
+        if proxy:
+            proxy_key = "proxyServer" if url_key == "url" else "proxy"
+            payload[proxy_key] = proxy
+        if stealth is not None:
+            payload["stealth"] = bool(stealth)
+        if user_agent:
+            payload["user_agent"] = user_agent
+        return payload
+
+    @staticmethod
+    def _save_screenshot_file(result: Union[Dict[str, Any], bytes], save_to: Optional[str]) -> None:
+        if not save_to:
+            return
+        if isinstance(result, (bytes, bytearray)):
+            raw_bytes = bytes(result)
+        elif isinstance(result, dict) and result.get("image_base64"):
+            raw_bytes = base64.b64decode(result["image_base64"])
+        else:
+            return
+        parent = os.path.dirname(os.path.abspath(save_to))
+        if parent and not os.path.isdir(parent):
+            os.makedirs(parent, exist_ok=True)
+        with open(save_to, "wb") as f:
+            f.write(raw_bytes)
+
+    def screenshot(
+        self,
+        target_url: str,
+        format: str = "png",
+        quality: int = 85,
+        full_page: bool = False,
+        width: int = 1280,
+        height: int = 800,
+        device_scale_factor: float = 1.0,
+        is_mobile: bool = False,
+        dark_mode: bool = False,
+        block_ads: Optional[bool] = None,
+        omit_background: bool = False,
+        selector: Optional[str] = None,
+        wait_for_selector: Optional[str] = None,
+        hide_selectors: Optional[List[str]] = None,
+        delay_ms: int = 400,
+        timeout: int = 30,
+        proxy: Optional[str] = None,
+        stealth: Optional[bool] = None,
+        user_agent: Optional[str] = None,
+        response_type: str = "json",
+        save_to: Optional[str] = None,
+    ) -> Union[Dict[str, Any], bytes]:
+        """
+        Capture a full-page, viewport, or element screenshot via parse-everything.com (/api/v1/screenshot).
+        Costs 50 credits on HTTP 200-399, 0 credits on error/SSRF block.
+
+        When response_type='json' (default), returns metadata + 'image_base64' / 'data_uri'.
+        When response_type='binary', returns raw image bytes (PNG, JPEG, or WebP).
+        If save_to is specified, automatically writes the rendered image to disk.
+        """
+        payload = self._build_screenshot_payload(
+            target_url=target_url,
+            url_key="target_url",
+            format=format,
+            quality=quality,
+            full_page=full_page,
+            width=width,
+            height=height,
+            device_scale_factor=device_scale_factor,
+            is_mobile=is_mobile,
+            dark_mode=dark_mode,
+            block_ads=block_ads,
+            omit_background=omit_background,
+            selector=selector,
+            wait_for_selector=wait_for_selector,
+            hide_selectors=hide_selectors,
+            delay_ms=delay_ms,
+            timeout=timeout,
+            proxy=proxy,
+            stealth=stealth,
+            user_agent=user_agent,
+            response_type=response_type,
+        )
+        expect_binary = payload["response_type"] == "binary"
+        result = self._request(
+            f"{self.base_url}/api/v1/screenshot",
+            method="POST",
+            payload=payload,
+            timeout=max(40, int(timeout) + 20),
+            error_prefix="Screenshot Error",
+            expect_binary=expect_binary,
+        )
+        self._save_screenshot_file(result, save_to)
+        return result
+
+    def screenshot_browser(
+        self,
+        url: str,
+        format: str = "png",
+        quality: int = 85,
+        full_page: bool = False,
+        width: int = 1280,
+        height: int = 800,
+        device_scale_factor: float = 1.0,
+        is_mobile: bool = False,
+        dark_mode: bool = False,
+        block_ads: Optional[bool] = None,
+        omit_background: bool = False,
+        selector: Optional[str] = None,
+        wait_for_selector: Optional[str] = None,
+        hide_selectors: Optional[List[str]] = None,
+        delay_ms: int = 400,
+        timeout: int = 30000,
+        proxy_server: Optional[str] = None,
+        stealth: Optional[bool] = None,
+        user_agent: Optional[str] = None,
+        response_type: str = "json",
+        save_to: Optional[str] = None,
+    ) -> Union[Dict[str, Any], bytes]:
+        """
+        Capture a Chromium screenshot directly on browser.parse-everything.com (/v1/page/screenshot).
+        Costs 50 credits on HTTP 200-399, 0 credits on error/SSRF block.
+        """
+        payload = self._build_screenshot_payload(
+            target_url=url,
+            url_key="url",
+            format=format,
+            quality=quality,
+            full_page=full_page,
+            width=width,
+            height=height,
+            device_scale_factor=device_scale_factor,
+            is_mobile=is_mobile,
+            dark_mode=dark_mode,
+            block_ads=block_ads,
+            omit_background=omit_background,
+            selector=selector,
+            wait_for_selector=wait_for_selector,
+            hide_selectors=hide_selectors,
+            delay_ms=delay_ms,
+            timeout=timeout,
+            proxy=proxy_server,
+            stealth=stealth,
+            user_agent=user_agent,
+            response_type=response_type,
+        )
+        expect_binary = payload["response_type"] == "binary"
+        result = self._request(
+            f"{self.browser_url}/v1/page/screenshot",
+            method="POST",
+            payload=payload,
+            timeout=max(40, int(timeout / 1000) + 20),
+            error_prefix="Browser Screenshot Error",
+            expect_binary=expect_binary,
+        )
+        self._save_screenshot_file(result, save_to)
+        return result
 
     # ------------------------------------------------------------------
     # Unified Account Settings, Logs & Webhooks

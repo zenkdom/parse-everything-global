@@ -9,10 +9,10 @@ if os.path.exists(readme_path):
 
 setup(
     name="parse-everything",
-    version="2.0.0",
+    version="2.1.0",
     author="Parse Everything",
     author_email="support@parse-everything.com",
-    description="Official Python SDK for Parse Everything — Anti-Bot Scraping API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",
+    description="Official Python SDK for Parse Everything — Anti-Bot Scraping API, Web Screenshot API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://parse-everything.com",
@@ -51,7 +51,10 @@ setup(
         "zenrows-alternative",
         "scrapingbee-alternative",
         "crawler",
-        "web-extraction"
+        "web-extraction",
+        "web-screenshot-api",
+        "website-screenshot",
+        "full-page-screenshot"
     ],
     python_requires=">=3.8",
     install_requires=[],
