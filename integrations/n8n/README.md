@@ -16,6 +16,15 @@ Supports:
 
 ---
 
+## Web Screenshot API in n8n (v2.1.0)
+
+1. Choose **Resource**: `Scraping API (parse-everything.com)` → **Operation**: `Take Screenshot (/api/v1/screenshot)` (or `Cloud Browser` → `Take Screenshot (/v1/page/screenshot)`).
+2. Enter **Target URL**, select **Image Format** (`png`, `webp`, or `jpeg`), and optionally toggle **Full Page Screenshot**.
+3. Keep **Output As Binary File** enabled to pass `binary.data` directly into Google Drive, S3, Telegram, Slack, or Email nodes — or disable it to receive `image_base64` + `data_uri` JSON.
+4. Expand **Screenshot Options** to configure `width`, `height`, `quality`, `deviceScaleFactor` (`1..3`), `darkMode`, `blockAds`, `omitBackground`, `selector` crop, `waitForSelector`, `hideSelectors`, and custom `proxy`.
+
+---
+
 ## Manual Build & Publish to npm
 
 ```bash

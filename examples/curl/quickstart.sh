@@ -31,4 +31,17 @@ curl -s -X POST "${API_URL}" \
        "extract_text": true
      }'
 
+echo -e "\n\n=== 4. Web Screenshot API (Binary WebP) ==="
+curl -s -X POST "https://parse-everything.com/api/v1/screenshot" \
+     -H "Authorization: Bearer ${API_KEY}" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "target_url": "https://example.com",
+       "format": "webp",
+       "full_page": true,
+       "dark_mode": true,
+       "block_ads": true,
+       "response_type": "binary"
+     }' --output screenshot.webp
+
 echo -e "\n\nDone!"
