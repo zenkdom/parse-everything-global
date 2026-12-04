@@ -118,6 +118,94 @@
               "default": false
             },
             "description": "Extract cleaned text only"
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "GET"
+            },
+            "description": "HTTP method to forward (GET, POST, PUT, DELETE, PATCH)"
+          },
+          {
+            "name": "auto_detect",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Automatically detect and escalate anti-bot blocks"
+          },
+          {
+            "name": "selectors",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "CSS selector string or JSON object mapping (e.g. '{\"title\":\"h1\"}' or 'h1')"
+          },
+          {
+            "name": "wait_for_selector",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "CSS selector to wait for when render_js is true"
+          },
+          {
+            "name": "proxy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Custom SSRF-validated HTTP/HTTPS/SOCKS5 proxy URL"
+          },
+          {
+            "name": "session_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "default"
+            },
+            "description": "Custom clearance session ID"
+          },
+          {
+            "name": "use_session",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Reuse persistent anti-bot clearance cookies"
+          },
+          {
+            "name": "fresh_session",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Invalidate existing clearance session before scraping"
+          },
+          {
+            "name": "timeout",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 40,
+              "minimum": 5,
+              "maximum": 120
+            },
+            "description": "Request timeout in seconds"
+          },
+          {
+            "name": "webhook_url",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional callback webhook URL"
           }
         ],
         "responses": {
@@ -386,6 +474,10 @@
             "type": "boolean",
             "default": false
           },
+          "auto_detect": {
+            "type": "boolean",
+            "default": true
+          },
           "bypass_cloudflare": {
             "type": "boolean",
             "default": true
@@ -405,10 +497,17 @@
             "default": false
           },
           "selectors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "string"
+              }
+            ],
             "example": {
               "title": "h1",
               "price": ".price"
@@ -461,6 +560,10 @@
           "bypass_akamai": {
             "type": "boolean",
             "default": false
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "Optional HMAC-signed webhook callback URL"
           }
         }
       },

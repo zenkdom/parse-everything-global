@@ -1,3 +1,23 @@
+# Release v2.1.1 — SDK, LangChain & OpenAPI Audit Alignment
+
+**Tag:** `v2.1.1`  
+**Date:** December 2026  
+**Target:** Python SDK (PyPI), Node.js/TS SDK (npm), PHP Client (Packagist), n8n Community Node, LangChain Loader & OpenAPI 3.0 Spec
+
+---
+
+## 🔧 What's Fixed in v2.1.1
+
+- **Python & Node.js/TS SDKs (`2.1.1`)**:
+  - Aligned `selectors` parameter typing across Python (`Optional[Union[Dict[str, str], str]]`) and TypeScript (`Record<string, string> | string`) to support both CSS selector dictionaries and JSON-serialized selector strings consistently with `/api/v1/extract`.
+  - Updated `User-Agent` and package metadata across `parse-everything` (`PyPI` & `npm`), `parse-everything/client` (`Packagist`), and `n8n-nodes-parse-everything`.
+- **LangChain Loader (`ParseEverythingLoader`)**:
+  - Added missing `bypass_cloudflare` payload forwarding and explicit handling for `status: "error"` API responses.
+- **OpenAPI 3.0 Spec (`openapi.json`)**:
+  - Synchronized full `GET /api/v1/extract` query parameter definitions (`method`, `auto_detect`, `selectors`, etc.) with production API behavior.
+
+---
+
 # Release v2.1.0 — Web Screenshot API & Synchronized v2.1.0 SDKs
 
 **Tag:** `v2.1.0`  

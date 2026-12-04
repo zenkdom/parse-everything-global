@@ -9,7 +9,7 @@ if os.path.exists(readme_path):
 
 setup(
     name="parse-everything",
-    version="2.1.0",
+    version="2.1.1",
     author="Parse Everything",
     author_email="support@parse-everything.com",
     description="Official Python SDK for Parse Everything — Anti-Bot Scraping API, Web Screenshot API & Cloud Browser CDP Cluster (browser.parse-everything.com) with 0-credit failure guarantee.",

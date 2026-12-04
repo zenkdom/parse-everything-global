@@ -2,13 +2,13 @@ const assert = require('assert');
 const crypto = require('crypto');
 const { ParseEverything } = require('./index');
 
-console.log('Testing ParseEverything Node.js SDK v2.1.0...');
+console.log('Testing ParseEverything Node.js SDK v2.1.1...');
 
 const client = new ParseEverything('pe_live_test_key_123');
 assert.strictEqual(client.apiKey, 'pe_live_test_key_123');
 assert.strictEqual(client.baseUrl, 'https://parse-everything.com');
 assert.strictEqual(client.browserUrl, 'https://browser.parse-everything.com');
-assert.strictEqual(client.userAgent, 'ParseEverything-NodeSDK/2.1.0');
+assert.strictEqual(client.userAgent, 'ParseEverything-NodeSDK/2.1.1');
 
 assert.throws(() => {
   new ParseEverything('');
@@ -77,7 +77,7 @@ assert.strictEqual(ParseEverything.verifyWebhookSignature(raw, sig + 'x', secret
     global.fetch = origFetch;
   }
 
-  console.log('All Node.js SDK v2.1.0 unit tests passed!');
+  console.log('All Node.js SDK v2.1.1 unit tests passed!');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

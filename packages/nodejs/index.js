@@ -1,5 +1,5 @@
 /**
- * Parse Everything — Official Node.js & TypeScript SDK (v2.0.0)
+ * Parse Everything — Official Node.js & TypeScript SDK (v2.1.1)
  * Scraping API (https://parse-everything.com) & Cloud Browser CDP Cluster (https://browser.parse-everything.com)
  */
 
@@ -28,7 +28,7 @@ class ParseEverything {
     this.apiKey = String(apiKey).trim();
     this.baseUrl = (options.baseUrl || 'https://parse-everything.com').replace(/\/+$/, '');
     this.browserUrl = (options.browserUrl || 'https://browser.parse-everything.com').replace(/\/+$/, '');
-    this.userAgent = 'ParseEverything-NodeSDK/2.1.0';
+    this.userAgent = 'ParseEverything-NodeSDK/2.1.1';
   }
 
   async _request(url, { method = 'GET', body = undefined, errorPrefix = 'API Error', binary = false } = {}) {

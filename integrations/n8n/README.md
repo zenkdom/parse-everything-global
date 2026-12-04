@@ -16,7 +16,7 @@ Supports:
 
 ---
 
-## Web Screenshot API in n8n (v2.1.0)
+## Web Screenshot API in n8n (v2.1.1)
 
 1. Choose **Resource**: `Scraping API (parse-everything.com)` → **Operation**: `Take Screenshot (/api/v1/screenshot)` (or `Cloud Browser` → `Take Screenshot (/v1/page/screenshot)`).
 2. Enter **Target URL**, select **Image Format** (`png`, `webp`, or `jpeg`), and optionally toggle **Full Page Screenshot**.

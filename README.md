@@ -4,9 +4,9 @@
 
 **Bypass Cloudflare Turnstile, Cloudflare WAF, Akamai Bot Manager, and DataDome — capture full-page screenshots via REST API or control headless Chromium via CDP (`browser.parse-everything.com`).**
 
-[![PyPI version](https://img.shields.io/badge/pypi-v2.1.0-blue.svg?logo=pypi)](https://pypi.org/project/parse-everything/#metadata)
-[![npm version](https://img.shields.io/badge/npm-v2.1.0-red.svg?logo=npm)](https://www.npmjs.com/package/parse-everything)
-[![Packagist version](https://img.shields.io/badge/packagist-v2.1.0-orange.svg?logo=php)](https://packagist.org/packages/parse-everything/client)
+[![PyPI version](https://img.shields.io/badge/pypi-v2.1.1-blue.svg?logo=pypi)](https://pypi.org/project/parse-everything/#metadata)
+[![npm version](https://img.shields.io/badge/npm-v2.1.1-red.svg?logo=npm)](https://www.npmjs.com/package/parse-everything)
+[![Packagist version](https://img.shields.io/badge/packagist-v2.1.1-orange.svg?logo=php)](https://packagist.org/packages/parse-everything/client)
 [![SaaSHub](https://img.shields.io/badge/SaaSHub-Rate_%26_Review-1182c5.svg?logo=buffer)](https://www.saashub.com/parse-everything-alternatives)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-brightgreen.svg?logo=python)](https://python.org)
 [![Node 18+](https://img.shields.io/badge/node-18+-green.svg?logo=node.js)](https://nodejs.org)

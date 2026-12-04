@@ -29,7 +29,7 @@ class ParseEverything:
         print(res["data"]["page_title"])
     """
 
-    USER_AGENT = "ParseEverything-PythonSDK/2.1.0"
+    USER_AGENT = "ParseEverything-PythonSDK/2.1.1"
 
     def __init__(
         self,
@@ -99,7 +99,7 @@ class ParseEverything:
         bypass_akamai: Optional[bool] = None,
         country_code: str = "US",
         extract_text: bool = False,
-        selectors: Optional[Dict[str, str]] = None,
+        selectors: Optional[Union[Dict[str, str], str]] = None,
         custom_headers: Optional[Dict[str, str]] = None,
         cookies: Optional[Dict[str, str]] = None,
         proxy: Optional[str] = None,

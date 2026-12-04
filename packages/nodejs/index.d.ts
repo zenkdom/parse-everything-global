@@ -12,7 +12,7 @@ export interface ScrapeOptions {
   country_code?: string;
   proxy?: string;
   extract_text?: boolean;
-  selectors?: Record<string, string>;
+  selectors?: Record<string, string> | string;
   wait_for_selector?: string;
   custom_headers?: Record<string, string>;
   headers?: Record<string, string>;

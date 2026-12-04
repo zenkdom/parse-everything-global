@@ -80,6 +80,8 @@ class ParseEverythingLoader(BaseLoader):
             }
             if self.body is not None:
                 payload["body"] = self.body
+            if self.bypass_cloudflare is not None:
+                payload["bypass_cloudflare"] = self.bypass_cloudflare
 
             try:
                 resp = requests.post(
@@ -89,7 +91,14 @@ class ParseEverythingLoader(BaseLoader):
                     timeout=60
                 )
                 if resp.status_code == 200:
-                    data = resp.json().get("data", {})
+                    res_json = resp.json()
+                    if res_json.get("status") == "error":
+                        documents.append(Document(
+                            page_content="",
+                            metadata={"source": url, "error": res_json.get("error") or res_json.get("message") or "Extraction failed"}
+                        ))
+                        continue
+                    data = res_json.get("data", {})
                     content = (data.get("cleaned_text") or data.get("clean_text", "")) if self.extract_text else data.get("full_html", "")
                     meta = {
                         "source": url,

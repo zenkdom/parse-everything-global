@@ -10,8 +10,8 @@ from parse_everything import ParseEverything, ParseEverythingError, __version__
 class TestParseEverythingClient(unittest.TestCase):
     def test_client_init(self):
         client = ParseEverything("pe_live_test_key_123")
-        self.assertEqual(__version__, "2.1.0")
-        self.assertEqual(client.USER_AGENT, "ParseEverything-PythonSDK/2.1.0")
+        self.assertEqual(__version__, "2.1.1")
+        self.assertEqual(client.USER_AGENT, "ParseEverything-PythonSDK/2.1.1")
         self.assertEqual(client.api_key, "pe_live_test_key_123")
         self.assertEqual(client.base_url, "https://parse-everything.com")
         self.assertEqual(client.browser_url, "https://browser.parse-everything.com")
